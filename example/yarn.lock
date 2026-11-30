@@ -1597,10 +1597,10 @@
     prompts "^2.4.2"
     semver "^7.5.2"
 
-"@react-native-picker/picker@^2.11.4":
-  version "2.11.4"
-  resolved "https://registry.yarnpkg.com/@react-native-picker/picker/-/picker-2.11.4.tgz#7fb09506ee00a82989125cc03e8495204c8afc01"
-  integrity sha512-Kf8h1AMnBo54b1fdiVylP2P/iFcZqzpMYcglC28EEFB1DEnOjsNr6Ucqc+3R9e91vHxEDnhZFbYDmAe79P2gjA==
+"@react-native-picker/picker@^2.13.1":
+  version "2.13.1"
+  resolved "https://registry.yarnpkg.com/@react-native-picker/picker/-/picker-2.13.1.tgz#b190b49ff5a12372950b4e0b5ba2ae2e087734cb"
+  integrity sha512-Ncw8btZXcz4lSVKQrumQPLW/eb86/g5nQbpZIdPVzNvRunAQMJ8osdtn13LhuTel25JI8vH6gshcHFXFf92iNg==
 
 "@react-native/assets-registry@0.83.4":
   version "0.83.4"
