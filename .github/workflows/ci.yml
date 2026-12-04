@@ -166,6 +166,54 @@ jobs:
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO
 
+  # The ends of the supported range: the oldest React Native the podspec allows,
+  # and the first one with Swift Package Manager mode. React Native 0.75 does
+  # not build with the latest Xcode, so it uses an older runner.
+  compat-ios:
+    if: github.event_name != 'pull_request'
+    name: compat-ios (${{ matrix.react-native }}, ${{ matrix.integration }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - react-native: 0.75.5
+            integration: cocoapods
+            cli: '14'
+            runner: macos-15
+            xcode: '16.4'
+          - react-native: 0.87.1
+            integration: spm
+            cli: '20'
+            runner: macos-latest
+            xcode: latest-stable
+    env:
+      SKIP_YARN_COREPACK_CHECK: '1'
+
+    steps:
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: ${{ matrix.xcode }}
+
+      - name: Checkout
+        uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build a new app with the SDK
+        env:
+          REACT_NATIVE: ${{ matrix.react-native }}
+          INTEGRATION: ${{ matrix.integration }}
+          CLI: ${{ matrix.cli }}
+        run: ./scripts/compat-ios.sh "$REACT_NATIVE" "$INTEGRATION" "$CLI"
+
   example-android:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -195,7 +243,7 @@ jobs:
         run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon
 
   notify:
-    needs: [ci-complete, example-ios, example-android]
+    needs: [ci-complete, example-ios, compat-ios, example-android]
     if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     steps:

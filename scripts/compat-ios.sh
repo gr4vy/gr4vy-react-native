@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Builds a new React Native app for iOS with this package installed from its
+# npm tarball, to check a React Native version the example app does not use.
+#
+#   scripts/compat-ios.sh <react-native version> <cocoapods|spm> <cli version>
+#
+# Run it after `yarn install` in the repo root.
+set -euo pipefail
+
+rn_version=$1
+integration=$2
+cli_version=$3
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+
+(cd "$root" && npm pack --pack-destination "$work" >/dev/null)
+cd "$work"
+npx -y "@react-native-community/cli@$cli_version" init Compat \
+  --version "$rn_version" --skip-git-init --install-pods false --pm npm
+cd Compat
+npm install "$work"/gr4vy-embed-react-native-*.tgz
+# Ruby 3.4 and later no longer bundle nkf, which CocoaPods needs.
+echo "gem 'nkf'" >> Gemfile
+bundle install
+
+case $integration in
+  cocoapods)
+    # The SDK needs iOS 15.0, as the README tells merchants.
+    sed -i '' "s/^platform :ios, min_ios_version_supported/platform :ios, '15.0'/" ios/Podfile
+    (cd ios && bundle exec pod install)
+    xcodebuild build -quiet -workspace ios/Compat.xcworkspace -scheme Compat \
+      -configuration Debug -destination 'generic/platform=iOS Simulator' \
+      CODE_SIGNING_ALLOWED=NO
+    ;;
+  spm)
+    bundle exec npx react-native spm add --deintegrate --yes
+    xcodebuild build -quiet -project ios/Compat.xcodeproj -scheme Compat \
+      -configuration Debug -destination 'generic/platform=iOS Simulator' \
+      CODE_SIGNING_ALLOWED=NO
+    ;;
+  *)
+    echo "Unknown integration: $integration" >&2
+    exit 1
+    ;;
+esac
+
+echo "Built a React Native $rn_version app with $integration."
