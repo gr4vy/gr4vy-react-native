@@ -12,10 +12,14 @@ renovate.json
 bob.config.js
 # What the vulnerability scan ignores
 .trivyignore
+# Which script runs as yarn, in CI and on developers' machines
+.yarnrc
 # Runs on developers' machines
 scripts/
 lefthook.yml
 # Passes the token and options to the native SDKs
+src/EmbedReactNative.ts
+ios/EmbedReactNative.m
 android/src/main/java/com/gr4vy/embedreactnative/EmbedReactNativeModule.java
 android/src/main/java/com/gr4vy/embedreactnative/Gr4vyActivity.java
 ios/EmbedReactNative.swift
