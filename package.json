@@ -43,9 +43,9 @@
   "author": "Gr4vy <code@gr4vy.com> (https://github.com/gr4vy)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/gr4vy/gr4vy-react-native/issues"
+    "url": "https://support.gr4vy.com"
   },
-  "homepage": "https://github.com/gr4vy/gr4vy-react-native#readme",
+  "homepage": "https://docs.gr4vy.com/guides/payments/react-native/quick-start/overview",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"
