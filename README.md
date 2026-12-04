@@ -56,6 +56,12 @@ installer.aggregate_targets.each do |aggregate_target|
 end
 ```
 
+If your app has a unit test target with `inherit! :complete` in the Podfile,
+a test build fails to link with undefined `gr4vy_ios` symbols. The test bundle
+links the pods a second time, so Xcode builds gr4vy-ios as a framework that
+your app does not link. Use `inherit! :search_paths` for the test target, and
+run `pod install` again. The tests then use the pods in the app.
+
 ### iOS: Swift Package Manager
 
 React Native 0.87 and later can build iOS apps with Swift Package Manager
