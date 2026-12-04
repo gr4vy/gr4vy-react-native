@@ -8,7 +8,9 @@ Embed Gr4vy in your React Native app to store card details, authorize payments, 
 ## Requirements
 
 - React Native 0.75 or later (0.87 or later for Swift Package Manager mode)
-- iOS 15.0 or later
+- iOS 15.0 or later, in the Podfile and in your app's Xcode project
+- Xcode 26 or later. With Xcode 16, CocoaPods builds fail with duplicate
+  `gr4vy_ios` symbols. Apple requires Xcode 26 for App Store uploads.
 
 ## Installation
 

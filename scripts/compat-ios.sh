@@ -26,9 +26,11 @@ bundle install
 
 case $integration in
   cocoapods)
-    # The SDK needs iOS 15.0, as the README tells merchants. React Native 0.83
-    # and later already need 15.1.
+    # The SDK needs iOS 15.0 in the Podfile and the app, as the README tells
+    # merchants. React Native 0.83 and later already need 15.1.
     sed -i '' "s/^platform :ios, min_ios_version_supported/platform :ios, '15.1'/" ios/Podfile
+    sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.[0-9]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.1;/' \
+      ios/Compat.xcodeproj/project.pbxproj
     (cd ios && bundle exec pod install)
     xcodebuild build -quiet -workspace ios/Compat.xcworkspace -scheme Compat \
       -configuration Debug -destination 'generic/platform=iOS Simulator' \
