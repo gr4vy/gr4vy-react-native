@@ -11,7 +11,7 @@ PODS:
     - ReactNativeDependencies
   - glog (0.3.5):
     - ReactNativeDependencies
-  - gr4vy-embed-react-native (3.1.0):
+  - gr4vy-embed-react-native (3.1.1):
     - RCT-Folly
     - RCTRequired
     - RCTTypeSafety
@@ -2216,7 +2216,7 @@ SPEC CHECKSUMS:
   FBLazyVector: 67f73ac20aa6866d00d4319696528211c75a37f8
   fmt: c7776a2a4b1d7ce88b809a1e4d1f7add0f2369df
   glog: b4427c3119645da795ff09985ba9da909c940c96
-  gr4vy-embed-react-native: 2e163baa1de3aa5a7ff97c58b1c0de3c84d1f79c
+  gr4vy-embed-react-native: b80c9f7fa298f4d2e4c2d816572395300916ec6c
   hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
   RCT-Folly: d173e541eeb78cad5c81011c1bbf62d5b86b9778
   RCTDeprecation: b4eda76fedc7aca9f3a1f30b82c9d9e06a433602
