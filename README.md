@@ -36,6 +36,12 @@ Package Manager. React Native adds it to your Pods project during `pod install`.
 `pod install` prints a warning about Swift packages with static linking. You can
 ignore it: you don't need `use_frameworks!`.
 
+If your app target has no Swift code (apps made from React Native 0.76 or
+earlier templates have an Objective-C `AppDelegate`), the link fails with
+`Undefined symbols … __swift_FORCE_LOAD_$_swiftCompatibility56`. Add an empty
+Swift file to the app target in Xcode, so that Xcode links the Swift libraries
+the SDK needs. You can skip the bridging header that Xcode offers.
+
 On React Native 0.88, a clean build fails with `module map file
 '…/gr4vy-embed-react-native/gr4vy_embed_react_native.modulemap' not found`.
 React Native 0.88 builds the pod in a different folder from the one it gives
