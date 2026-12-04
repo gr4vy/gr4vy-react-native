@@ -86,3 +86,6 @@ report.xml
 !.yarn/sdks
 !.yarn/versions
 example/ios/*.xcworkspace/xcshareddata/swiftpm/
+
+# SwiftPM cache of ios/Package.swift
+ios/.build/

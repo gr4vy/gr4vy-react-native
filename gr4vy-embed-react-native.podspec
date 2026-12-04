@@ -15,6 +15,7 @@ Pod::Spec.new do |s|
   s.source       = { :git => "https://github.com/gr4vy/gr4vy-react-native.git", :tag => "#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift}"
+  s.exclude_files = ["ios/Package.swift", "ios/.build/**/*"]
 
   s.dependency "React-Core"
 

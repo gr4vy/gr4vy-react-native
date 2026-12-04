@@ -102,10 +102,15 @@ jobs:
   # merge. A failure on main posts to Slack through notify.
   example-ios:
     if: github.event_name != 'pull_request'
+    name: example-ios (${{ matrix.integration }})
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        integration: [cocoapods, spm]
     env:
       SKIP_YARN_COREPACK_CHECK: '1'
 
@@ -128,16 +133,34 @@ jobs:
         run: bundle install
 
       - name: Install pods
+        if: matrix.integration == 'cocoapods'
         working-directory: example/ios
         env:
           BUNDLE_GEMFILE: ../Gemfile
         run: bundle exec pod install
 
       - name: Build the example app
+        if: matrix.integration == 'cocoapods'
         working-directory: example/ios
         run: >-
           xcodebuild build -quiet
           -workspace EmbedReactNativeExample.xcworkspace
+          -scheme EmbedReactNativeExample
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Convert the example app to Swift Package Manager
+        if: matrix.integration == 'spm'
+        working-directory: example
+        run: ./scripts/spm.sh
+
+      - name: Build the example app
+        if: matrix.integration == 'spm'
+        working-directory: example/ios
+        run: >-
+          xcodebuild build -quiet
+          -project EmbedReactNativeExample.xcodeproj
           -scheme EmbedReactNativeExample
           -configuration Debug
           -destination 'generic/platform=iOS Simulator'
