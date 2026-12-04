@@ -22,7 +22,7 @@ export const Home = () => {
   useEffect(() => {
     const onEventSubscription = EmbedReactNativeEventEmitter.addListener(
       'onEvent',
-      (event) => onEvent(event as Gr4vyEvent)
+      onEvent
     )
 
     return () => {
