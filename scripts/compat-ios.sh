@@ -31,6 +31,19 @@ case $integration in
     sed -i '' "s/^platform :ios, min_ios_version_supported/platform :ios, '15.1'/" ios/Podfile
     sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.[0-9]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.1;/' \
       ios/Compat.xcodeproj/project.pbxproj
+    # Templates before React Native 0.77 have no Swift code in the app, so
+    # Xcode does not link the Swift libraries the SDK needs. The README tells
+    # merchants to add an empty Swift file, as this does.
+    if ! ls ios/Compat/*.swift >/dev/null 2>&1; then
+      touch ios/Compat/Empty.swift
+      bundle exec ruby -e '
+        require "xcodeproj"
+        project = Xcodeproj::Project.open("ios/Compat.xcodeproj")
+        target = project.targets.find { |t| t.name == "Compat" }
+        file = project.main_group.find_subpath("Compat", true).new_file("Empty.swift")
+        target.add_file_references([file])
+        project.save'
+    fi
     (cd ios && bundle exec pod install)
     xcodebuild build -quiet -workspace ios/Compat.xcworkspace -scheme Compat \
       -configuration Debug -destination 'generic/platform=iOS Simulator' \
