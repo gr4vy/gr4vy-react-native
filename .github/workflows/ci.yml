@@ -191,7 +191,7 @@ jobs:
             cli: '20'
             runner: macos-15
             xcode: '16.4'
-          - react-native: 0.75.5
+          - react-native: 0.75.4
             integration: cocoapods
             cli: '14'
             runner: macos-latest
