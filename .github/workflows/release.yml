@@ -52,7 +52,6 @@ jobs:
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           ON_NPM=false
           if [ "$(npm view "@gr4vy/embed-react-native@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
             ON_NPM=true
@@ -67,16 +66,25 @@ jobs:
             echo "release=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # A release that published to npm but failed to tag finishes here:
+          # it tags the commit npm built, which npm records as gitHead.
           if [ -z "$TAGGED" ] && [ "$ON_NPM" = true ]; then
-            echo "::error::$VERSION is on npm but v$VERSION isn't tagged. Re-run the failed jobs of the run that published it, so it tags the commit it built."
-            exit 1
+            BUILT=$(npm view "@gr4vy/embed-react-native@$VERSION" gitHead)
+            if ! git merge-base --is-ancestor "$BUILT" "$SHA" 2>/dev/null; then
+              echo "::error::$VERSION is on npm, built from '$BUILT', which isn't on main. Tag it by hand."
+              exit 1
+            fi
+            echo "::notice::$VERSION is on npm but v$VERSION isn't tagged. This run tags $BUILT, the commit npm built."
+            SHA=$BUILT
           fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "release=true" >> "$GITHUB_OUTPUT"
 
       - name: Check CI passed on this commit
         if: steps.version.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.version.outputs.sha }}
         run: |
           RESULT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=ci-complete" \
             --jq '[.check_runs[] | select(.app.slug == "github-actions")] | sort_by(.completed_at) | last | .conclusion // "missing"')
@@ -90,6 +98,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
+          SHA: ${{ steps.version.outputs.sha }}
         run: |
           PREVIOUS=$(git describe --tags --abbrev=0 "$SHA^" 2>/dev/null || true)
           RANGE=${PREVIOUS:+$PREVIOUS..}$SHA
@@ -209,6 +218,9 @@ jobs:
           private-key: ${{ secrets.SDK_RELEASE_APP_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
+          # GitHub refuses a new tag whose workflow files differ from main's
+          # without this, which happens when main moved on during approval.
+          permission-workflows: write
 
       - name: Tag and publish the GitHub release
         env:
