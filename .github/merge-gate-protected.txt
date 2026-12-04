@@ -1,0 +1,25 @@
+# Dependencies and build: what merchants' apps pull in, and what updates them
+package.json
+yarn.lock
+gr4vy-embed-react-native.podspec
+android/build.gradle
+android/gradle.properties
+android/src/main/AndroidManifest.xml
+ios/EmbedReactNative.xcodeproj/
+renovate.json
+# Decides the version that ships, and how it publishes
+.autorc
+bob.config.js
+# What the vulnerability scan ignores
+.trivyignore
+# Which script runs as yarn, in CI and on developers' machines
+.yarnrc
+# Runs on developers' machines
+scripts/
+lefthook.yml
+# Passes the token and options to the native SDKs
+src/EmbedReactNative.ts
+ios/EmbedReactNative.m
+android/src/main/java/com/gr4vy/embedreactnative/EmbedReactNativeModule.java
+android/src/main/java/com/gr4vy/embedreactnative/Gr4vyActivity.java
+ios/EmbedReactNative.swift
