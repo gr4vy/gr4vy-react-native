@@ -40,7 +40,7 @@ case $integration in
         require "xcodeproj"
         project = Xcodeproj::Project.open("ios/Compat.xcodeproj")
         target = project.targets.find { |t| t.name == "Compat" }
-        file = project.main_group.find_subpath("Compat", true).new_file("Empty.swift")
+        file = project.main_group.find_subpath("Compat", true).new_file("Compat/Empty.swift")
         target.add_file_references([file])
         target.build_configurations.each { |c| c.build_settings["SWIFT_VERSION"] ||= "5.0" }
         project.save'
