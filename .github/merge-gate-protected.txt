@@ -8,7 +8,6 @@ android/src/main/AndroidManifest.xml
 ios/EmbedReactNative.xcodeproj/
 renovate.json
 # Decides the version that ships, and how it publishes
-.autorc
 bob.config.js
 # What the vulnerability scan ignores
 .trivyignore

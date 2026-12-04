@@ -1,0 +1,258 @@
+name: Release
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] only pushes to main, never checks out PR code
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+      release: ${{ steps.version.outputs.release }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Check out the commit CI tested
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: |
+          VERSION=$(jq -r .version package.json)
+          ID='(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)'
+          SEMVER="^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-$ID(\.$ID)*)?\$"
+          if [[ ! $VERSION =~ $SEMVER ]]; then
+            echo "::error::package.json version is '$VERSION', which isn't a semantic version"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          ON_NPM=false
+          if [ "$(npm view "@gr4vy/embed-react-native@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            ON_NPM=true
+          fi
+          TAGGED=$(git rev-parse -q --verify "refs/tags/v$VERSION^{commit}" || true)
+          if [ -n "$TAGGED" ] && [ "$ON_NPM" != true ]; then
+            echo "::error::v$VERSION is tagged on $TAGGED but $VERSION isn't on npm. Bump the version."
+            exit 1
+          fi
+          if [ -n "$TAGGED" ] && [ "$TAGGED" != "$SHA" ]; then
+            echo "::notice::$VERSION is already released (tagged on $TAGGED). Nothing to release until the version is bumped."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$TAGGED" ] && [ "$ON_NPM" = true ]; then
+            echo "::error::$VERSION is on npm but v$VERSION isn't tagged. Re-run the failed jobs of the run that published it, so it tags the commit it built."
+            exit 1
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check CI passed on this commit
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RESULT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=ci-complete" \
+            --jq '[.check_runs[] | select(.app.slug == "github-actions")] | sort_by(.completed_at) | last | .conclusion // "missing"')
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::ci-complete on $SHA is $RESULT. Wait for CI on main to pass."
+            exit 1
+          fi
+
+      - name: List what this release ships
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          PREVIOUS=$(git describe --tags --abbrev=0 "$SHA^" 2>/dev/null || true)
+          RANGE=${PREVIOUS:+$PREVIOUS..}$SHA
+          BASE=${PREVIOUS:-$(git hash-object -t tree /dev/null)}
+          {
+            echo "## Release $VERSION"
+            echo
+            echo "Commit \`$SHA\`, changes since ${PREVIOUS:-the first commit}."
+            echo
+            echo "| PR | Author | Approved by |"
+            echo "| --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for COMMIT in $(git rev-list --first-parent "$RANGE"); do
+            PR=$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT/pulls" --jq '.[0].number // empty')
+            if [ -z "$PR" ]; then
+              echo "| \`${COMMIT:0:7}\` (no PR) | $(git log -1 --format=%an "$COMMIT") | **nobody** |" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"| #\(.number) \(.title | gsub("\\|"; "\\|")) | \(.user.login) "' \
+              | tr -d '\n' >> "$GITHUB_STEP_SUMMARY"
+            APPROVERS=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \
+              --jq '[.[] | select(.state == "APPROVED") | .user.login] | unique | join(", ")')
+            echo "| ${APPROVERS:-**nobody**} |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          mapfile -t PROTECTED < <(grep -vE '^[[:space:]]*(#|$)' .github/merge-gate-protected.txt)
+          SENSITIVE=$(git diff --name-only "$BASE" "$SHA" -- .github "${PROTECTED[@]/%/*}")
+          if [ -n "$SENSITIVE" ]; then
+            {
+              echo
+              echo "**Changed paths a person must always review:**"
+              echo
+              echo "$SENSITIVE" | sed 's/^/- `/; s/$/`/'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  request-approval:
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Slack Notification
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2
+        env:
+          SLACK_USERNAME: React Native SDK
+          SLACK_TITLE: React Native SDK
+          SLACK_WEBHOOK: ${{ secrets.SLACK_SDK_WEBHOOK_URL }}
+          SLACK_MSG_AUTHOR: gr4vy
+          SLACK_ICON_EMOJI: ":gr4vy-sdk:"
+          SLACK_FOOTER: ""
+          SLACK_COLOR: "#F3AB0E"
+          SLACK_MESSAGE: "${{ needs.prepare.outputs.version }} is waiting for release approval: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  # A release approver approves this job in the release-manual Environment.
+  approve:
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release-manual
+    permissions: {}
+    steps:
+      - run: echo "Release approved."
+
+  # Publishes to npm first, then tags. npm trusts this workflow and the
+  # sdk-release Environment (trusted publishing), so there is no npm token.
+  # Only the gr4vy-sdk-release App may create tags (tag ruleset), and its key
+  # lives in the sdk-release Environment, which only main can use.
+  release:
+    needs: [prepare, approve]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: sdk-release
+    permissions:
+      id-token: write
+    env:
+      SKIP_YARN_COREPACK_CHECK: '1'
+    steps:
+      - name: Check out the release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3
+        with:
+          node-version-file: .nvmrc
+
+      # Trusted publishing needs npm 11.5 or later. No dependency cache here,
+      # so a cache written by another run can't change what ships.
+      - name: Install dependencies
+        run: |
+          npm install -g npm@11
+          yarn install --frozen-lockfile
+
+      - name: Publish to npm
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          if [ "$(npm view "@gr4vy/embed-react-native@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "$VERSION is already on npm"
+            exit 0
+          fi
+          TAG=latest
+          if [[ $VERSION == *-* ]]; then TAG=next; fi
+          npm publish --provenance --tag "$TAG"
+
+      - name: Mint a gr4vy-sdk-release token
+        id: app
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ secrets.SDK_RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SDK_RELEASE_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      - name: Tag and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+        run: |
+          TAG="v$VERSION"
+          if ! TAGGED=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq '.sha' 2>/dev/null); then
+            TAGGED=""
+          fi
+          if [ -z "$TAGGED" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" --silent
+          elif [ "$TAGGED" != "$SHA" ]; then
+            echo "::error::$TAG is already tagged on $TAGGED"
+            exit 1
+          fi
+          if DRAFT=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$DRAFT" = "false" ]; then
+              echo "Release $TAG already exists"
+              exit 0
+            fi
+          else
+            PRERELEASE=()
+            if [[ $VERSION == *-* ]]; then PRERELEASE=(--prerelease); fi
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+              --title "$VERSION" --generate-notes "${PRERELEASE[@]}"
+          fi
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+
+  notify:
+    needs: [prepare, release]
+    if: always() && (needs.prepare.result == 'failure' || needs.prepare.outputs.release == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Slack Notification
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2
+        env:
+          SLACK_USERNAME: React Native SDK
+          SLACK_TITLE: React Native SDK
+          SLACK_WEBHOOK: ${{ secrets.SLACK_SDK_WEBHOOK_URL }}
+          SLACK_MSG_AUTHOR: gr4vy
+          SLACK_ICON_EMOJI: ":gr4vy-sdk:"
+          SLACK_FOOTER: ""
+          SLACK_COLOR: "${{ needs.release.result == 'success' && 'success' || 'failure' }}"
+          SLACK_MESSAGE_ON_SUCCESS: "${{ needs.prepare.outputs.version }} is released: ${{ github.server_url }}/${{ github.repository }}/releases/tag/v${{ needs.prepare.outputs.version }}"
+          SLACK_MESSAGE_ON_FAILURE: "Release ${{ needs.prepare.outputs.version || 'from main' }} failed or was rejected: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
