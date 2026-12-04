@@ -185,6 +185,17 @@ jobs:
             cli: '14'
             runner: macos-15
             xcode: '16.4'
+          # TEMPORARY: find whether Xcode 16 or React Native 0.75 links gr4vy-ios twice.
+          - react-native: 0.83.4
+            integration: cocoapods
+            cli: '20'
+            runner: macos-15
+            xcode: '16.4'
+          - react-native: 0.75.5
+            integration: cocoapods
+            cli: '14'
+            runner: macos-latest
+            xcode: latest-stable
           - react-native: 0.87.1
             integration: spm
             cli: '20'
