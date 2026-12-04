@@ -39,7 +39,10 @@
     "ios",
     "android"
   ],
-  "repository": "https://github.com/gr4vy/gr4vy-react-native",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gr4vy/gr4vy-react-native.git"
+  },
   "author": "Gr4vy <code@gr4vy.com> (https://github.com/gr4vy)",
   "license": "MIT",
   "bugs": {
