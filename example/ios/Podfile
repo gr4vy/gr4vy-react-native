@@ -46,22 +46,20 @@ target 'EmbedReactNativeExample' do
       end
     end
 
-    # Fix for Xcode 26.4 build error / RN 0.83.4
-    # https://stackoverflow.com/a/79921410/830199
-    installer.pods_project.targets.each do |target|
-      if target.name == 'fmt'
-        target.build_configurations.each do |config|
-          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+    # React Native 0.88 builds pods that use spm_dependency into the shared
+    # products dir, but points the app at the old module map path because it
+    # uses the pod name, not the module name. React Native 0.89 fixes this.
+    installer.aggregate_targets.each do |aggregate_target|
+      aggregate_target.xcconfigs.each do |config_name, config_file|
+        %w[OTHER_CFLAGS OTHER_SWIFT_FLAGS].each do |key|
+          next unless config_file.attributes[key]
+          config_file.attributes[key] = config_file.attributes[key].gsub(
+            '${PODS_CONFIGURATION_BUILD_DIR}/gr4vy-embed-react-native/gr4vy_embed_react_native.modulemap',
+            '${PODS_CONFIGURATION_BUILD_DIR}/gr4vy_embed_react_native.modulemap'
+          )
         end
+        config_file.save_as(aggregate_target.xcconfig_path(config_name))
       end
-    end
-
-    # Fix 'folly/coro/Coroutine.h' file not found (Xcode 26)  / RN 0.83.4
-    # https://github.com/facebook/folly/issues/2297#issuecomment-2442923702
-    Dir.glob(installer.sandbox.root + "RCT-Folly/folly/Portability.h") do |file|
-      system("chmod +w #{file}")
-      contents = File.read(file)
-      File.write(file, contents.gsub('#define FOLLY_HAS_COROUTINES 1', '#define FOLLY_HAS_COROUTINES 0'))
     end
   end
 end
