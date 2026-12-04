@@ -165,6 +165,7 @@ jobs:
     timeout-minutes: 20
     environment: sdk-release
     permissions:
+      contents: read
       id-token: write
     env:
       SKIP_YARN_COREPACK_CHECK: '1'
