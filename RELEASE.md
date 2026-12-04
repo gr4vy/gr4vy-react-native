@@ -23,9 +23,13 @@ A release publishes `@gr4vy/embed-react-native` to npm, tags the commit
 
 A merge that doesn't change the version doesn't release.
 
-If a release fails, open its run and click **Re-run failed jobs**. The publish
-step is skipped when the version is already on npm, so a re-run finishes the
-tag and the GitHub release. If the release failed before it published, you can
-also run the `Release` workflow on `main` from the Actions tab.
+If a release fails, run the `Release` workflow on `main` from the Actions tab
+(or merge the fix to `main`, which starts it too). Don't re-run the failed run:
+a re-run uses the workflow file of the old run. When the version is already on
+npm but has no tag, the new run skips the publish and tags the commit npm
+built (its `gitHead`), then publishes the GitHub release.
 
 Only the gr4vy-sdk-release App can create tags. A tag ruleset enforces this.
+The App needs **Contents** and **Workflows** read and write: GitHub refuses a
+new tag whose workflow files differ from `main`'s without the second, which
+happens when a workflow change merges while a release waits for approval.
