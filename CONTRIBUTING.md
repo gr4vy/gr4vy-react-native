@@ -42,8 +42,9 @@ If you want to use a local unreleased version of `gr4vy-ios` or `gr4vy-android` 
 <summary>iOS</summary>
 
 1. Clone the `gr4vy-ios` repository locally
-2. In the `example/ios/Podfile` file, add `pod 'gr4vy-ios', :path => '/path/to/gr4vy-ios'` to the very end.
-3. Run `yarn` again to install the local pod.
+2. Open `example/ios/EmbedReactNativeExample.xcworkspace` in Xcode.
+3. Drag the `gr4vy-ios` folder into the project navigator. Xcode then uses the local package instead of the `gr4vy-ios` package from GitHub.
+4. Remove the folder from the navigator when you are done.
 
 </details>
 
@@ -186,6 +187,6 @@ To test the upgrades, as usual, first run `yarn example start` and `yarn example
 
 From time to time a new version of the iOS and/or the Android SDKs will be published. To upgrade the version used by this library, do the following:
 
-- for iOS, open the `gr4vy-embed-react-native.podspec` file and bump the version number in `s.dependency "gr4vy-ios", "X.X.X"` (check that it corresponds to what is published [here](https://github.com/CocoaPods/Specs/tree/master/Specs/4/f/7/gr4vy-ios)). Then, run `yarn` in the project root to re-run `pod install` and make sure the `Podfile.lock` references the new version
-- for Android, open the `android/build.gradle` file and bump the version number in `implementation "com.github.gr4vy:gr4vy-android:vX.X.X"`
+- for iOS, open the `gr4vy-embed-react-native.podspec` file and bump the version in the `spm_dependency` block (`version: "X.X.X"`). Check that it matches a [gr4vy-ios release](https://github.com/gr4vy/gr4vy-ios/releases). Then, run `pod install` in `example/ios`
+- for Android, open the `android/build.gradle` file and bump the version number in `implementation "com.gr4vy:gr4vy-android:X.X.X"`. Check that it is on [Maven Central](https://central.sonatype.com/artifact/com.gr4vy/gr4vy-android)
 - Check that everything still builds and works fine with the example app

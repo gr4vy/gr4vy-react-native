@@ -36,6 +36,10 @@ because CocoaPods trunk is read-only. Your app needs React Native 0.75 or later
 and an iOS deployment target of 15.0 or later. Run `pod install` after you
 upgrade.
 
+On Android, version 3 gets the SDK from Maven Central
+(`com.gr4vy:gr4vy-android`) instead of JitPack. You can remove the JitPack
+repository from your app if nothing else uses it.
+
 ## Usage
 
 ```js
