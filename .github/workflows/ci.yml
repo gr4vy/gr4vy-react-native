@@ -139,11 +139,11 @@ jobs:
           BUNDLE_GEMFILE: ../Gemfile
         run: bundle exec pod install
 
-      - name: Build the example app
+      - name: Build the example app and its tests
         if: matrix.integration == 'cocoapods'
         working-directory: example/ios
         run: >-
-          xcodebuild build -quiet
+          xcodebuild build-for-testing -quiet
           -workspace EmbedReactNativeExample.xcworkspace
           -scheme EmbedReactNativeExample
           -configuration Debug
