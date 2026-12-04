@@ -1,6 +1,6 @@
 {
   "name": "@gr4vy/embed-react-native",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Embed Gr4vy in your React Native app to store card details, authorize payments, and capture a transaction.",
   "main": "lib/commonjs/index",
   "module": "lib/module/index",
@@ -14,8 +14,10 @@
     "ios",
     "cpp",
     "*.podspec",
+    "react-native.config.js",
     "!lib/typescript/example",
     "!ios/build",
+    "!ios/.build",
     "!android/build",
     "!android/gradle",
     "!android/gradlew",
@@ -72,6 +74,9 @@
   },
   "resolutions": {
     "react-native-builder-bob/glob": "^14.0.6"
+  },
+  "swiftpmConfig": {
+    "name": "Gr4vyEmbedReactNative"
   },
   "peerDependencies": {
     "react": "*",
