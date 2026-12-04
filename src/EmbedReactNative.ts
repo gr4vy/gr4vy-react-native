@@ -168,9 +168,16 @@ const LINKING_ERROR =
   '- You rebuilt the app after installing the package\n' +
   '- You are not using Expo Go\n'
 
+type Gr4vyEventEmitter = {
+  addListener(
+    eventType: 'onEvent',
+    listener: (event: Gr4vyEvent) => void
+  ): ReturnType<NativeEventEmitter['addListener']>
+} & NativeEventEmitter
+
 export const EmbedReactNativeEventEmitter = new NativeEventEmitter(
   EmbedReactNativeEvents
-)
+) as Gr4vyEventEmitter
 
 export default (EmbedReactNative
   ? EmbedReactNative
