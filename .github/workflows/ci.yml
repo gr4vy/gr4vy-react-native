@@ -75,6 +75,22 @@ jobs:
         env:
           TRIVY_DB_REPOSITORY: us-docker.pkg.dev/gr4vy-admin/aquasecurity/trivy-db
 
+  ci-complete:
+    needs: [lint, codegen, scan]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all jobs passed
+        env:
+          LINT: ${{ needs.lint.result }}
+          CODEGEN: ${{ needs.codegen.result }}
+          SCAN: ${{ needs.scan.result }}
+        run: |
+          if [ "$LINT" != "success" ] || [ "$CODEGEN" != "success" ] || [ "$SCAN" != "success" ]; then
+            echo "lint: $LINT, codegen: $CODEGEN, scan: $SCAN"
+            exit 1
+          fi
+
   release:
     if: "!contains(github.event.head_commit.message, 'ci skip') && !contains(github.event.head_commit.message, 'skip ci') && github.repository_owner == 'gr4vy' && github.ref == 'refs/heads/main'"
     runs-on: ubuntu-latest
