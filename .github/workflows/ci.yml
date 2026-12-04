@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+  # Weekdays, so a new Xcode, runner image or React Native toolchain breaks CI
+  # here before it breaks a merchant build. Staggered with the other SDK repos.
+  schedule:
+    - cron: 20 9 * * 1-5
 
 jobs:
   lint:
@@ -91,8 +96,82 @@ jobs:
             exit 1
           fi
 
+  # The example apps take 15 to 30 minutes to build, so they run on main only
+  # (push, schedule, dispatch) and stay out of ci-complete. A failure posts to
+  # Slack through notify.
+  example-ios:
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      SKIP_YARN_COREPACK_CHECK: '1'
+
+    steps:
+      - name: Use the latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Checkout
+        uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Install CocoaPods
+        working-directory: example
+        run: bundle install
+
+      - name: Install pods
+        working-directory: example/ios
+        env:
+          BUNDLE_GEMFILE: ../Gemfile
+        run: bundle exec pod install
+
+      - name: Build the example app
+        working-directory: example/ios
+        run: >-
+          xcodebuild build -quiet
+          -workspace EmbedReactNativeExample.xcworkspace
+          -scheme EmbedReactNativeExample
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
+
+  example-android:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      SKIP_YARN_COREPACK_CHECK: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build the example app
+        working-directory: example/android
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon
+
   release:
-    if: "!contains(github.event.head_commit.message, 'ci skip') && !contains(github.event.head_commit.message, 'skip ci') && github.repository_owner == 'gr4vy' && github.ref == 'refs/heads/main'"
+    if: "!contains(github.event.head_commit.message, 'ci skip') && !contains(github.event.head_commit.message, 'skip ci') && github.repository_owner == 'gr4vy' && github.event_name == 'push' && github.ref == 'refs/heads/main'"
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -123,3 +202,20 @@ jobs:
         run: |
           yarn prepack
           yarn release
+
+  notify:
+    needs: [ci-complete, example-ios, example-android]
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Slack Notification
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2
+        env:
+          SLACK_USERNAME: React Native SDK
+          SLACK_TITLE: React Native SDK
+          SLACK_WEBHOOK: ${{ secrets.SLACK_SDK_WEBHOOK_URL }}
+          SLACK_MSG_AUTHOR: gr4vy
+          SLACK_ICON_EMOJI: ":gr4vy-sdk:"
+          SLACK_COLOR: failure
+          SLACK_MESSAGE: "CI failed on main (${{ github.event_name }}): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          SLACK_FOOTER: ""
