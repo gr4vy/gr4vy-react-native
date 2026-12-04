@@ -11,13 +11,23 @@ Pod::Spec.new do |s|
   s.license      = package["license"]
   s.authors      = package["author"]
 
-  s.platforms    = { :ios => "14.0" }
+  s.platforms    = { :ios => "15.0" }
   s.source       = { :git => "https://github.com/gr4vy/gr4vy-react-native.git", :tag => "#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift}"
 
   s.dependency "React-Core"
-  s.dependency "gr4vy-ios", "2.10.0"
+
+  # gr4vy-ios ships through Swift Package Manager, because CocoaPods trunk is
+  # read-only. React Native 0.75 and later add it to the Pods project.
+  unless defined?(spm_dependency)
+    raise "#{s.name} #{s.version} needs React Native 0.75 or later."
+  end
+  spm_dependency(s,
+    url: "https://github.com/gr4vy/gr4vy-ios",
+    requirement: { kind: "exactVersion", version: "2.11.1" },
+    products: ["gr4vy-ios"]
+  )
 
   # Don't install the dependencies when we run `pod install` in the old architecture.
   if ENV['RCT_NEW_ARCH_ENABLED'] == '1' then

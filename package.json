@@ -1,6 +1,6 @@
 {
   "name": "@gr4vy/embed-react-native",
-  "version": "2.6.0",
+  "version": "3.0.0",
   "description": "Embed Gr4vy in your React Native app to store card details, authorize payments, and capture a transaction.",
   "main": "lib/commonjs/index",
   "module": "lib/module/index",
@@ -74,7 +74,7 @@
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": "*"
+    "react-native": ">=0.75.0"
   },
   "engines": {
     "node": ">= 20"

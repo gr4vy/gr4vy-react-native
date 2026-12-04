@@ -85,3 +85,4 @@ report.xml
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+example/ios/*.xcworkspace/xcshareddata/swiftpm/

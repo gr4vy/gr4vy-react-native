@@ -5,6 +5,11 @@
 
 Embed Gr4vy in your React Native app to store card details, authorize payments, and capture a transaction.
 
+## Requirements
+
+- React Native 0.75 or later
+- iOS 15.0 or later
+
 ## Installation
 
 ```sh
@@ -12,6 +17,24 @@ yarn add @gr4vy/embed-react-native
 # OR
 npm install @gr4vy/embed-react-native
 ```
+
+Then install the iOS pods:
+
+```sh
+cd ios && pod install
+```
+
+The iOS SDK, [gr4vy-ios](https://github.com/gr4vy/gr4vy-ios), comes from Swift
+Package Manager. React Native adds it to your Pods project during `pod install`.
+`pod install` prints a warning about Swift packages with static linking. You can
+ignore it: you don't need `use_frameworks!`.
+
+### Upgrading from 2.x
+
+Version 3 gets gr4vy-ios 2.11.1 from Swift Package Manager instead of CocoaPods,
+because CocoaPods trunk is read-only. Your app needs React Native 0.75 or later
+and an iOS deployment target of 15.0 or later. Run `pod install` after you
+upgrade.
 
 ## Usage
 
