@@ -96,9 +96,10 @@ jobs:
             exit 1
           fi
 
-  # The example apps take 15 to 30 minutes to build, so they run on main only
-  # (push, schedule, dispatch) and stay out of ci-complete. A failure posts to
-  # Slack through notify.
+  # The example apps take 15 to 30 minutes to build, so pull requests skip them
+  # and they stay out of ci-complete. They run on main (push, schedule) and on
+  # manual runs, which may target a branch to test its native build before
+  # merge. A failure on main posts to Slack through notify.
   example-ios:
     if: github.event_name != 'pull_request'
     runs-on: macos-latest
