@@ -181,11 +181,12 @@ jobs:
           node-version-file: .nvmrc
 
       # Trusted publishing needs npm 11.5 or later. No dependency cache here,
-      # so a cache written by another run can't change what ships.
+      # so a cache written by another run can't change what ships, and no
+      # install scripts, because this job can mint an npm publish token.
       - name: Install dependencies
         run: |
           npm install -g npm@11
-          yarn install --frozen-lockfile
+          yarn install --frozen-lockfile --ignore-scripts
 
       - name: Publish to npm
         env:
