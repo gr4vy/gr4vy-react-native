@@ -36,7 +36,6 @@
     "dotenv": "^17.4.2"
   },
   "resolutions": {
-    "fast-xml-parser": "^5.10.1",
     "babel-plugin-module-resolver/glob": "^14.0.6"
   }
 }
