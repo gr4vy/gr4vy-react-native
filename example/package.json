@@ -24,7 +24,7 @@
     "@babel/core": "^7.29.13",
     "@babel/preset-env": "^7.29.14",
     "@babel/runtime": "^7.29.14",
-    "@gr4vy/sdk": "^2.4.55",
+    "@gr4vy/sdk": "^2.4.59",
     "@react-native-community/cli": "20.2.0",
     "@react-native-community/cli-platform-android": "20.2.0",
     "@react-native-community/cli-platform-ios": "20.2.0",
@@ -36,7 +36,6 @@
     "dotenv": "^17.4.2"
   },
   "resolutions": {
-    "fast-xml-parser": "^5.10.1",
     "babel-plugin-module-resolver/glob": "^14.0.6"
   }
 }

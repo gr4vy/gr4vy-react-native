@@ -1185,10 +1185,10 @@
   resolved "https://registry.yarnpkg.com/@eslint-community/regexpp/-/regexpp-4.12.2.tgz#bccdf615bcf7b6e8db830ec0b8d21c9a25de597b"
   integrity sha512-EriSTlt5OC9/7SXkRSCAhfSxxoSUgBm33OH+IkwbdpgoqsSsUg7y3uh+IICI/Qg4BBWr3U2i39RpmycbxMq4ew==
 
-"@gr4vy/sdk@^2.4.55":
-  version "2.4.55"
-  resolved "https://registry.yarnpkg.com/@gr4vy/sdk/-/sdk-2.4.55.tgz#656abfbd6c9c98f7f0dd09efc0f1eccf5d6052e2"
-  integrity sha512-3gvS2pE/pnL4fnEqgrbH4AQbDLJSq14dm2OqglOffbQtU8+jaSkCACsr54HoG6emIhhlTgCW0+tTML1fN2gh+g==
+"@gr4vy/sdk@^2.4.59":
+  version "2.4.59"
+  resolved "https://registry.yarnpkg.com/@gr4vy/sdk/-/sdk-2.4.59.tgz#3e5c85733b9aa85f3abb25b5df8aba2c76e96988"
+  integrity sha512-8vznpR10nZXBiGG6Dac3bjerMYa1OSQgwGPrhXTbHzG67amaLAmX2ZqScjWi1HOozVSB29E0Nw8chLTf7sEBWA==
   dependencies:
     jsonwebtoken "^9.0.3"
     snakecase-keys "^8.1.0"
@@ -2955,7 +2955,7 @@ fast-xml-builder@^1.3.2:
     path-expression-matcher "^1.6.2"
     xml-naming "^0.3.0"
 
-fast-xml-parser@^5.10.1, fast-xml-parser@^5.3.6:
+fast-xml-parser@^5.3.6:
   version "5.12.1"
   resolved "https://registry.yarnpkg.com/fast-xml-parser/-/fast-xml-parser-5.12.1.tgz#a0f3ebed7a1107db9456c0dd0ed233cbc00ae709"
   integrity sha512-wR8dO/fx+z8C5exuem1e7BKOWvjsuzvjS/tvA/Xu3Z1zQqJGcXrPzXbcAiaMgp2KjreEROcTkmnnisrcmJ2hYQ==
