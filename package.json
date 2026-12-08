@@ -32,8 +32,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "prepack": "bob build",
-    "example": "yarn --cwd example",
-    "bootstrap": "yarn example && yarn install --frozen-lockfile && yarn example pods",
+    "example": "pnpm --filter EmbedReactNativeExample",
+    "bootstrap": "pnpm install && pnpm example pods",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build"
   },
   "keywords": [
@@ -72,9 +72,6 @@
     "react-native-dotenv": "^3.4.12",
     "typescript": "^5.8.3"
   },
-  "resolutions": {
-    "react-native-builder-bob/glob": "^14.0.6"
-  },
   "swiftpmConfig": {
     "name": "Gr4vyEmbedReactNative"
   },
@@ -84,5 +81,6 @@
   },
   "engines": {
     "node": ">= 20"
-  }
+  },
+  "packageManager": "pnpm@10.34.9"
 }

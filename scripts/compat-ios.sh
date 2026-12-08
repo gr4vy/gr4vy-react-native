@@ -4,7 +4,7 @@
 #
 #   scripts/compat-ios.sh <react-native version> <cocoapods|spm> <cli version>
 #
-# Run it after `yarn install` in the repo root.
+# Run it after `pnpm install` in the repo root.
 set -euo pipefail
 
 rn_version=$1

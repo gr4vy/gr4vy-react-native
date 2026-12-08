@@ -1,0 +1,21 @@
+packages:
+  - example
+# React Native's native tooling (Gradle plugin, CocoaPods scripts, codegen)
+# expects a flat node_modules, as yarn v1 and npm lay it out
+nodeLinker: hoisted
+# One lockfile and node_modules per project, so the example app keeps its own
+# example/node_modules, which its Gradle, Xcode and Metro configs point at
+sharedWorkspaceLockfile: false
+managePackageManagerVersions: false
+minimumReleaseAge: 4320
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200
+blockExoticSubdeps: true
+allowBuilds:
+  # installs the git hooks in lefthook.yml
+  '@evilmartians/lefthook': true
+overrides:
+  # both request an older glob line, the fix is in 14.0.6
+  react-native-builder-bob>glob: ^14.0.6 # glob 13: GHSA-qxr8-q827-836c
+  babel-plugin-module-resolver>glob: ^14.0.6 # glob 9 pulls minimatch 8: GHSA-c859-jr93-m5j4
+minimumReleaseAgeExclude: []

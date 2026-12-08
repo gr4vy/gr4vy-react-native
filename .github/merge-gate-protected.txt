@@ -1,6 +1,7 @@
 # Dependencies and build: what merchants' apps pull in, and what updates them
 package.json
-yarn.lock
+pnpm-lock.yaml
+example/pnpm-lock.yaml
 gr4vy-embed-react-native.podspec
 android/build.gradle
 android/gradle.properties
@@ -11,8 +12,8 @@ renovate.json
 bob.config.js
 # What the vulnerability scan ignores
 .trivyignore
-# Which script runs as yarn, in CI and on developers' machines
-.yarnrc
+# Which install scripts run, overrides, and how new a release may be
+pnpm-workspace.yaml
 # Runs on developers' machines
 scripts/
 lefthook.yml

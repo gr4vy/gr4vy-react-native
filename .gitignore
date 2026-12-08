@@ -78,13 +78,6 @@ report.xml
 # testing
 /coverage
 
-# Yarn
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
 example/ios/*.xcworkspace/xcshareddata/swiftpm/
 
 # SwiftPM cache of ios/Package.swift
