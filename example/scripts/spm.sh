@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Converts the example app from CocoaPods to React Native's Swift Package
-# Manager mode. Run it from example/ after `yarn install`. It changes
+# Manager mode. Run it from example/ after `pnpm install`. It changes
 # ios/EmbedReactNativeExample.xcodeproj; `git checkout ios && git clean -fd ios` goes
 # back to CocoaPods.
 set -euo pipefail

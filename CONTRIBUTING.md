@@ -2,32 +2,32 @@
 
 ## Development workflow
 
-To get started with the project, run `yarn` in the root directory to install the required dependencies for each package:
+The project uses [pnpm](https://pnpm.io/). Enable it with `corepack enable`, or install the version in `package.json`'s `packageManager` field. Then run `pnpm bootstrap` in the root directory to install the dependencies of the library and the example app, and the example app's pods:
 
 ```sh
-yarn
+pnpm bootstrap
 ```
 
-> While it's possible to use [`npm`](https://github.com/npm/cli), the tooling is built around [`yarn`](https://classic.yarnpkg.com/), so you'll have an easier time if you use `yarn` for development.
+After that, `pnpm install` installs the dependencies of both. The library and the example app each have their own lockfile, `pnpm-lock.yaml` and `example/pnpm-lock.yaml`.
 
 While developing, you can run the [example app](/example/) to test your changes. Any changes you make in your library's JavaScript code will be reflected in the example app without a rebuild. If you change any native code, then you'll need to rebuild the example app.
 
 To start the packager:
 
 ```sh
-yarn example start
+pnpm example start
 ```
 
 To run the example app on Android:
 
 ```sh
-yarn example android
+pnpm example android
 ```
 
 To run the example app on iOS:
 
 ```sh
-yarn example ios
+pnpm example ios
 ```
 
 To see the actual payment options on checkout, the [embed-ui](https://github.com/gr4vy/embed-ui) app needs to be running. By default, `embed.sandbox.spider.gr4vy.app` will be used, but you can set the `GR4VY_ID` environment variable to something else to use a different instance. To use your local running instance of `embed-ui`, set `GR4VY_ID` to `dev` and use our internal [dev HTTPS proxy](https://github.com/gr4vy/dev-https-proxy). Make sure the generated certificates are installed on your simulator by following these instructions https://github.com/gr4vy/dev-https-proxy?tab=readme-ov-file#installing-certificates-on-ios-simulator.
@@ -83,14 +83,14 @@ dependencies {
 Make sure your code passes TypeScript and ESLint. Run the following to verify:
 
 ```sh
-yarn typecheck
-yarn lint
+pnpm typecheck
+pnpm lint
 ```
 
 To fix formatting errors, run the following:
 
 ```sh
-yarn lint --fix
+pnpm lint --fix
 ```
 
 To edit the Objective-C or Swift files, open `example/ios/EmbedReactNativeExample.xcworkspace` in XCode and find the source files at `Pods > Development Pods > @gr4vy/embed-react-native`.
@@ -117,12 +117,12 @@ See [RELEASE.md](RELEASE.md). A merge to `main` that changes the version in `pac
 
 The `package.json` file contains various scripts for common tasks:
 
-- `yarn bootstrap`: setup project by installing all dependencies and pods.
-- `yarn typecheck`: type-check files with TypeScript.
-- `yarn lint`: lint files with ESLint.
-- `yarn example start`: start the Metro server for the example app.
-- `yarn example android`: run the example app on Android.
-- `yarn example ios`: run the example app on iOS.
+- `pnpm bootstrap`: setup project by installing all dependencies and pods.
+- `pnpm typecheck`: type-check files with TypeScript.
+- `pnpm lint`: lint files with ESLint.
+- `pnpm example start`: start the Metro server for the example app.
+- `pnpm example android`: run the example app on Android.
+- `pnpm example ios`: run the example app on iOS.
 
 ### Sending a pull request
 
@@ -144,15 +144,15 @@ You'd often bump into issues when building the project with a new version of Xco
 
 It's also important to clean the project when testing upgrades. These are useful clean commands that can be ran from the root:
 
-- `yarn clean`, deletes the android/ios build folders
-- `rm -rf  Pods`, if you have issues with stale pods. They will be regenerated when running `yarn` from the root
+- `pnpm clean`, deletes the android/ios build folders
+- `rm -rf  Pods`, if you have issues with stale pods. Run `pnpm example pods` to regenerate them
 - `rm -rf ~/Library/Developer/Xcode/DerivedData/EmbedReactNativeExample-*`, clears Xcode's derived data for the example app
 
 Also, after major Node.js upgrades, make sure `example/ios/.xcode.env` points to the correct node version. If `$(command -v node)` doesn't work, you can override with a `.xcode.env.local` and use an absolute path:
 
 `export NODE_BINARY=~/.nvm/versions/node/v22.22.1/bin/node`
 
-To test the upgrades, as usual, first run `yarn example start` and `yarn example ios` / `yarn example android`. Refer to the Embed guide on Confluence for details.
+To test the upgrades, as usual, first run `pnpm example start` and `pnpm example ios` / `pnpm example android`. Refer to the Embed guide on Confluence for details.
 
 ### SDK upgrades
 

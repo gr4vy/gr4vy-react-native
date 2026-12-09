@@ -176,14 +176,15 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      SKIP_YARN_COREPACK_CHECK: '1'
     steps:
       - name: Check out the release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@08c4be7e2e672a47d11bd04269e27e5f3e8529cb # v6.0.0
 
       - name: Set up Node.js
         uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3
@@ -196,7 +197,7 @@ jobs:
       - name: Install dependencies
         run: |
           npm install -g npm@11
-          yarn install --frozen-lockfile --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts --filter .
 
       - name: Publish to npm
         env:

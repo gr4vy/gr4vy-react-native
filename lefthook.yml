@@ -4,8 +4,8 @@ pre-commit:
     lint:
       files: git diff --name-only @{push}
       glob: '*.{js,ts,jsx,tsx}'
-      run: yarn eslint {files}
+      run: pnpm eslint {files}
     types:
       files: git diff --name-only @{push}
       glob: '*.{js,ts, jsx, tsx}'
-      run: yarn tsc --noEmit
+      run: pnpm tsc --noEmit

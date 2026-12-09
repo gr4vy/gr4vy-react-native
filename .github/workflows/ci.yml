@@ -16,8 +16,6 @@ jobs:
     timeout-minutes: 2
     permissions:
       contents: read
-    env:
-      SKIP_YARN_COREPACK_CHECK: '1'
 
     steps:
       - name: Checkout
@@ -29,10 +27,10 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Lint files
-        run: yarn lint
+        run: pnpm lint
 
       - name: Typecheck files
-        run: yarn typecheck
+        run: pnpm typecheck
 
   # check for codegen breakages (e.g. native spec changes)
   codegen:
@@ -111,9 +109,6 @@ jobs:
       fail-fast: false
       matrix:
         integration: [cocoapods, spm]
-    env:
-      SKIP_YARN_COREPACK_CHECK: '1'
-
     steps:
       - name: Use the latest stable Xcode
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
@@ -185,9 +180,6 @@ jobs:
           - react-native: 0.87.1
             integration: spm
             cli: '20'
-    env:
-      SKIP_YARN_COREPACK_CHECK: '1'
-
     steps:
       - name: Use the latest stable Xcode
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
@@ -215,8 +207,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-    env:
-      SKIP_YARN_COREPACK_CHECK: '1'
 
     steps:
       - name: Checkout
