@@ -14,6 +14,8 @@ bob.config.js
 .trivyignore
 # Which install scripts run, overrides, and how new a release may be
 pnpm-workspace.yaml
+# npm's settings, which can run code when the release job runs npm publish
+.npmrc
 # Runs on developers' machines
 scripts/
 lefthook.yml
