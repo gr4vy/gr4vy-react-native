@@ -23,7 +23,7 @@ runs:
         path: |
           node_modules
           example/node_modules
-        key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml', 'example/pnpm-lock.yaml') }}
+        key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml', 'example/pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
         restore-keys: |
           ${{ runner.os }}-pnpm-
 
