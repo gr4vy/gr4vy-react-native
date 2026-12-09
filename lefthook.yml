@@ -2,10 +2,8 @@ pre-commit:
   parallel: true
   commands:
     lint:
-      files: git diff --name-only @{push}
       glob: '*.{js,ts,jsx,tsx}'
-      run: yarn eslint {files}
+      run: yarn eslint {staged_files}
     types:
-      files: git diff --name-only @{push}
-      glob: '*.{js,ts, jsx, tsx}'
+      glob: '*.{js,ts,jsx,tsx}'
       run: yarn tsc --noEmit
