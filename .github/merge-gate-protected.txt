@@ -13,6 +13,8 @@ bob.config.js
 .trivyignore
 # Which script runs as yarn, in CI and on developers' machines
 .yarnrc
+# npm's settings, which can run code when the release job runs npm publish
+.npmrc
 # Runs on developers' machines
 scripts/
 lefthook.yml
