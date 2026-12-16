@@ -13,7 +13,7 @@
       "semanticCommitScope": "dev-deps"
     },
     {
-      "description": "The React Native toolchain, and the React version it bundles a renderer for, must match the react-native version, so they move only in a deliberate RN upgrade. Keep them out of the dev dependencies group and create their PR only when approved on the Dependency Dashboard. The compat-ios (latest) CI job shows whether the SDK builds on the newest release.",
+      "description": "The React Native toolchain, and the React version it bundles a renderer for, must match the react-native version, so they get their own PR, which a maintainer finishes by hand (see prBodyNotes). Never automerge it. The compat-ios (latest) CI job shows whether the SDK builds on the newest release.",
       "groupName": "react-native toolchain",
       "matchPackageNames": [
         "react-native",
@@ -21,7 +21,12 @@
         "@react-native-community/cli*",
         "react"
       ],
-      "dependencyDashboardApproval": true
+      "labels": ["dependencies", "react-native"],
+      "automerge": false,
+      "prBodyNotes": [
+        "**Finish this React Native upgrade by hand before merging.** Renovate only bumps package versions.",
+        "1. Apply this version's native template changes from the [Upgrade Helper](https://react-native-community.github.io/upgrade-helper/) to `example/`.\n2. Run `pnpm bootstrap` and commit the updated `example/ios/Podfile.lock`.\n3. Start CI manually on this branch (Actions → CI → Run workflow): pull requests skip the iOS and Android builds."
+      ]
     }
   ]
 }
