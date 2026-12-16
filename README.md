@@ -5,6 +5,13 @@
 
 Embed Gr4vy in your React Native app to store card details, authorize payments, and capture a transaction.
 
+## Requirements
+
+- React Native 0.75 or later (0.87 or later for Swift Package Manager mode)
+- iOS 15.0 or later, in the Podfile and in your app's Xcode project
+- Xcode 26 or later. With Xcode 16, CocoaPods builds fail with duplicate
+  `gr4vy_ios` symbols. Apple requires Xcode 26 for App Store uploads.
+
 ## Installation
 
 ```sh
@@ -12,6 +19,96 @@ yarn add @gr4vy/embed-react-native
 # OR
 npm install @gr4vy/embed-react-native
 ```
+
+On iOS, link the module with CocoaPods or with React Native's Swift Package
+Manager (SPM) mode.
+
+### iOS: CocoaPods
+
+Install the iOS pods:
+
+```sh
+cd ios && pod install
+```
+
+The iOS SDK, [gr4vy-ios](https://github.com/gr4vy/gr4vy-ios), comes from Swift
+Package Manager. React Native adds it to your Pods project during `pod install`.
+`pod install` prints a warning about Swift packages with static linking. You can
+ignore it: you don't need `use_frameworks!`.
+
+If your app target has no Swift code (apps made from React Native 0.76 or
+earlier templates have an Objective-C `AppDelegate`), the link fails with
+`Undefined symbols … __swift_FORCE_LOAD_$_swiftCompatibility56`. Add an empty
+Swift file to the app target in Xcode, so that Xcode links the Swift libraries
+the SDK needs. You can skip the bridging header that Xcode offers.
+
+On React Native 0.88, a clean build fails with `module map file
+'…/gr4vy-embed-react-native/gr4vy_embed_react_native.modulemap' not found`.
+React Native 0.88 builds the pod in a different folder from the one it gives
+your app. React Native 0.89 fixes this. Until then, add this at the end of the
+`post_install` block in your `ios/Podfile`, after `react_native_post_install`,
+and run `pod install` again:
+
+```ruby
+installer.aggregate_targets.each do |aggregate_target|
+  aggregate_target.xcconfigs.each do |config_name, config_file|
+    %w[OTHER_CFLAGS OTHER_SWIFT_FLAGS].each do |key|
+      next unless config_file.attributes[key]
+      config_file.attributes[key] = config_file.attributes[key].gsub(
+        '${PODS_CONFIGURATION_BUILD_DIR}/gr4vy-embed-react-native/gr4vy_embed_react_native.modulemap',
+        '${PODS_CONFIGURATION_BUILD_DIR}/gr4vy_embed_react_native.modulemap'
+      )
+    end
+    config_file.save_as(aggregate_target.xcconfig_path(config_name))
+  end
+end
+```
+
+If your app has a unit test target with `inherit! :complete` in the Podfile,
+a test build fails to link with undefined `gr4vy_ios` symbols. The test bundle
+links the pods a second time, so Xcode builds gr4vy-ios as a framework that
+your app does not link. Use `inherit! :search_paths` for the test target, and
+run `pod install` again. The tests then use the pods in the app.
+
+### iOS: Swift Package Manager
+
+React Native 0.87 and later can build iOS apps with Swift Package Manager
+instead of CocoaPods. React Native marks this mode as experimental in 0.87 and
+0.88, and plans to make it the default in 0.89.
+
+`@gr4vy/embed-react-native` ships its own `ios/Package.swift`. React Native's
+autolinking finds it and links the module as the `Gr4vyEmbedReactNative`
+package, with gr4vy-ios 2.11.1 from GitHub. You don't need a patch or
+`npx react-native spm scaffold` for this module.
+
+To move an app from CocoaPods to Swift Package Manager, run this once from the
+app's root folder:
+
+```sh
+npx react-native spm add --deintegrate
+```
+
+After you add or upgrade `@gr4vy/embed-react-native`, update the generated
+packages:
+
+```sh
+npx react-native spm update
+```
+
+Then open `ios/<YourApp>.xcodeproj` (not the `.xcworkspace`) to build the app.
+Keep `ios/Podfile`: `@react-native-community/cli` 20 finds the iOS project
+through it.
+
+### Upgrading from 2.x
+
+Version 3 gets gr4vy-ios 2.11.1 from Swift Package Manager instead of CocoaPods,
+because CocoaPods trunk is read-only. Your app needs React Native 0.75 or later
+and an iOS deployment target of 15.0 or later. Run `pod install` after you
+upgrade.
+
+On Android, version 3 gets the SDK from Maven Central
+(`com.gr4vy:gr4vy-android`) instead of JitPack. You can remove the JitPack
+repository from your app if nothing else uses it.
 
 ## Usage
 

@@ -2,32 +2,32 @@
 
 ## Development workflow
 
-To get started with the project, run `yarn` in the root directory to install the required dependencies for each package:
+The project uses [pnpm](https://pnpm.io/). Enable it with `corepack enable`, or install the version in `package.json`'s `packageManager` field. Then run `pnpm bootstrap` in the root directory to install the dependencies of the library and the example app, and the example app's pods:
 
 ```sh
-yarn
+pnpm bootstrap
 ```
 
-> While it's possible to use [`npm`](https://github.com/npm/cli), the tooling is built around [`yarn`](https://classic.yarnpkg.com/), so you'll have an easier time if you use `yarn` for development.
+After that, `pnpm install` installs the dependencies of both. The library and the example app each have their own lockfile, `pnpm-lock.yaml` and `example/pnpm-lock.yaml`.
 
 While developing, you can run the [example app](/example/) to test your changes. Any changes you make in your library's JavaScript code will be reflected in the example app without a rebuild. If you change any native code, then you'll need to rebuild the example app.
 
 To start the packager:
 
 ```sh
-yarn example start
+pnpm example start
 ```
 
 To run the example app on Android:
 
 ```sh
-yarn example android
+pnpm example android
 ```
 
 To run the example app on iOS:
 
 ```sh
-yarn example ios
+pnpm example ios
 ```
 
 To see the actual payment options on checkout, the [embed-ui](https://github.com/gr4vy/embed-ui) app needs to be running. By default, `embed.sandbox.spider.gr4vy.app` will be used, but you can set the `GR4VY_ID` environment variable to something else to use a different instance. To use your local running instance of `embed-ui`, set `GR4VY_ID` to `dev` and use our internal [dev HTTPS proxy](https://github.com/gr4vy/dev-https-proxy). Make sure the generated certificates are installed on your simulator by following these instructions https://github.com/gr4vy/dev-https-proxy?tab=readme-ov-file#installing-certificates-on-ios-simulator.
@@ -42,8 +42,9 @@ If you want to use a local unreleased version of `gr4vy-ios` or `gr4vy-android` 
 <summary>iOS</summary>
 
 1. Clone the `gr4vy-ios` repository locally
-2. In the `example/ios/Podfile` file, add `pod 'gr4vy-ios', :path => '/path/to/gr4vy-ios'` to the very end.
-3. Run `yarn` again to install the local pod.
+2. Open `example/ios/EmbedReactNativeExample.xcworkspace` in Xcode.
+3. Drag the `gr4vy-ios` folder into the project navigator. Xcode then uses the local package instead of the `gr4vy-ios` package from GitHub.
+4. Remove the folder from the navigator when you are done.
 
 </details>
 
@@ -82,14 +83,14 @@ dependencies {
 Make sure your code passes TypeScript and ESLint. Run the following to verify:
 
 ```sh
-yarn typecheck
-yarn lint
+pnpm typecheck
+pnpm lint
 ```
 
 To fix formatting errors, run the following:
 
 ```sh
-yarn lint --fix
+pnpm lint --fix
 ```
 
 To edit the Objective-C or Swift files, open `example/ios/EmbedReactNativeExample.xcworkspace` in XCode and find the source files at `Pods > Development Pods > @gr4vy/embed-react-native`.
@@ -98,7 +99,7 @@ To edit the Java or Kotlin files, open `example/android` in Android studio and f
 
 ### Commit message convention
 
-Auto will use the PR title as the message in the change log. This means it needs to be human readable and meaningful. Try to avoid using ticket numbers or meta information - instead describe the value the change brings.
+The GitHub release notes list the PR titles, so make each title human readable and meaningful. Try to avoid using ticket numbers or meta information - instead describe the value the change brings.
 
 ### Linting
 
@@ -108,49 +109,20 @@ We use [TypeScript](https://www.typescriptlang.org/) for type checking, [ESLint]
 
 Our pre-commit hooks verify that the linter pass when committing.
 
-### Releasing a PR
+### Releasing
 
-We use [auto](https://github.com/intuit/auto) to make it easier to publish new versions. It handles common tasks like bumping version based on semver, creating tags and releases etc.
-
-Raising a PR against the `main` branch will trigger Github actions.
-
-PR titles are limited in character length and you may need to provide more details. You can add a `## Release Notes` section for this. Only this section will appear in the Change Log, not the entire body of the PR.
-
-```md
-## Release Notes
-
-Write additional notes here...
-```
-
-Labels inform what type of change has occurred so that the correct semver number can be assigned for the release.
-
-The following labels will increment the version number:
-
-- `major` - 💥 Breaking Change (major)
-- `minor` - 🚀 Enhancement (minor)
-- `patch` - 🐛 Bug Fix (patch)
-- `performance` - 🏎 Performance (patch)
-
-The following labels will have no effect on the version:
-
-- `internal` - 🏠 Internal (no version)
-- `documentation` - 📝 Documentation (no version)
-- `dependencies` - 🔩 Dependency Updates (no version)
-
-Finally, to trigger a release you must include the release label:
-
-- `release` - Create a release when PR is merged
+See [RELEASE.md](RELEASE.md). A merge to `main` that changes the version in `package.json` starts a release.
 
 ### Scripts
 
 The `package.json` file contains various scripts for common tasks:
 
-- `yarn bootstrap`: setup project by installing all dependencies and pods.
-- `yarn typecheck`: type-check files with TypeScript.
-- `yarn lint`: lint files with ESLint.
-- `yarn example start`: start the Metro server for the example app.
-- `yarn example android`: run the example app on Android.
-- `yarn example ios`: run the example app on iOS.
+- `pnpm bootstrap`: setup project by installing all dependencies and pods.
+- `pnpm typecheck`: type-check files with TypeScript.
+- `pnpm lint`: lint files with ESLint.
+- `pnpm example start`: start the Metro server for the example app.
+- `pnpm example android`: run the example app on Android.
+- `pnpm example ios`: run the example app on iOS.
 
 ### Sending a pull request
 
@@ -172,20 +144,20 @@ You'd often bump into issues when building the project with a new version of Xco
 
 It's also important to clean the project when testing upgrades. These are useful clean commands that can be ran from the root:
 
-- `yarn clean`, deletes the android/ios build folders
-- `rm -rf  Pods`, if you have issues with stale pods. They will be regenerated when running `yarn` from the root
+- `pnpm clean`, deletes the android/ios build folders
+- `rm -rf  Pods`, if you have issues with stale pods. Run `pnpm example pods` to regenerate them
 - `rm -rf ~/Library/Developer/Xcode/DerivedData/EmbedReactNativeExample-*`, clears Xcode's derived data for the example app
 
 Also, after major Node.js upgrades, make sure `example/ios/.xcode.env` points to the correct node version. If `$(command -v node)` doesn't work, you can override with a `.xcode.env.local` and use an absolute path:
 
 `export NODE_BINARY=~/.nvm/versions/node/v22.22.1/bin/node`
 
-To test the upgrades, as usual, first run `yarn example start` and `yarn example ios` / `yarn example android`. Refer to the Embed guide on Confluence for details.
+To test the upgrades, as usual, first run `pnpm example start` and `pnpm example ios` / `pnpm example android`. Refer to the Embed guide on Confluence for details.
 
 ### SDK upgrades
 
 From time to time a new version of the iOS and/or the Android SDKs will be published. To upgrade the version used by this library, do the following:
 
-- for iOS, open the `gr4vy-embed-react-native.podspec` file and bump the version number in `s.dependency "gr4vy-ios", "X.X.X"` (check that it corresponds to what is published [here](https://github.com/CocoaPods/Specs/tree/master/Specs/4/f/7/gr4vy-ios)). Then, run `yarn` in the project root to re-run `pod install` and make sure the `Podfile.lock` references the new version
-- for Android, open the `android/build.gradle` file and bump the version number in `implementation "com.github.gr4vy:gr4vy-android:vX.X.X"`
+- for iOS, open the `gr4vy-embed-react-native.podspec` file and bump the version in the `spm_dependency` block (`version: "X.X.X"`). Check that it matches a [gr4vy-ios release](https://github.com/gr4vy/gr4vy-ios/releases). Then, run `pod install` in `example/ios`
+- for Android, open the `android/build.gradle` file and bump the version number in `implementation "com.gr4vy:gr4vy-android:X.X.X"`. Check that it is on [Maven Central](https://central.sonatype.com/artifact/com.gr4vy/gr4vy-android)
 - Check that everything still builds and works fine with the example app

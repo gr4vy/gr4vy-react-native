@@ -1,8 +1,9 @@
 import Foundation
 import gr4vy_ios
+import React
 
 @objc(EmbedReactNative)
-class EmbedReactNative: NSObject {
+public class EmbedReactNative: NSObject {
   let GR4VY_TRANSACTION_CREATED = "GR4VY_TRANSACTION_CREATED"
   let GR4VY_TRANSACTION_FAILED = "GR4VY_TRANSACTION_FAILED"
   let GR4VY_ERROR = "GR4VY_ERROR"

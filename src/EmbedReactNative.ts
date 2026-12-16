@@ -161,13 +161,23 @@ export interface Gr4vyInterface {
 
 const LINKING_ERROR =
   `The package '@gr4vy/embed-react-native' doesn't seem to be linked. Make sure: \n\n` +
-  Platform.select({ ios: "- You have run 'pod install'\n", default: '' }) +
+  Platform.select({
+    ios: "- You have run 'pod install' (CocoaPods) or 'npx react-native spm update' (Swift Package Manager)\n",
+    default: '',
+  }) +
   '- You rebuilt the app after installing the package\n' +
   '- You are not using Expo Go\n'
 
+type Gr4vyEventEmitter = {
+  addListener(
+    eventType: 'onEvent',
+    listener: (event: Gr4vyEvent) => void
+  ): ReturnType<NativeEventEmitter['addListener']>
+} & NativeEventEmitter
+
 export const EmbedReactNativeEventEmitter = new NativeEventEmitter(
   EmbedReactNativeEvents
-)
+) as Gr4vyEventEmitter
 
 export default (EmbedReactNative
   ? EmbedReactNative

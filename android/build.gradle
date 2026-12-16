@@ -58,7 +58,6 @@ android {
 repositories {
   mavenCentral()
   google()
-  maven { url "https://jitpack.io" }
 }
 
 
@@ -68,7 +67,7 @@ dependencies {
   //noinspection GradleDynamicVersion
   implementation "com.facebook.react:react-native:+"
 
-  implementation "com.github.gr4vy:gr4vy-android:2.2.0"
+  implementation "com.gr4vy:gr4vy-android:2.2.1"
   implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.1'
 }
 

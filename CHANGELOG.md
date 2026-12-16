@@ -1,3 +1,7 @@
+# Changelog
+
+Release notes for v2.7.0 and later are on [GitHub releases](https://github.com/gr4vy/gr4vy-react-native/releases).
+
 # v2.6.0 (Mon Sep 14 2026)
 
 #### 🚀 Enhancement
