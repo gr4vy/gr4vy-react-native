@@ -13,19 +13,15 @@
       "semanticCommitScope": "dev-deps"
     },
     {
-      "description": "The React Native toolchain must match the react-native version, so it moves only in a deliberate RN upgrade. Keep it out of the dev dependencies group and create its PR only when approved on the Dependency Dashboard.",
+      "description": "The React Native toolchain, and the React version it bundles a renderer for, must match the react-native version, so they move only in a deliberate RN upgrade. Keep them out of the dev dependencies group and create their PR only when approved on the Dependency Dashboard. The compat-ios (latest) CI job shows whether the SDK builds on the newest release.",
       "groupName": "react-native toolchain",
       "matchPackageNames": [
         "react-native",
         "@react-native/**",
-        "@react-native-community/cli*"
+        "@react-native-community/cli*",
+        "react"
       ],
       "dependencyDashboardApproval": true
-    },
-    {
-      "matchPackageNames": ["react-native-screens"],
-      "allowedVersions": "<4.26.0",
-      "description": "4.26.0+ use React.ComponentRef in codegen specs (src/fabric/**); RN 0.83.4's parser only accepts React.ElementRef, so codegen fails and pod install breaks. 4.25.2 is the newest safe release. Lift once RN is upgraded."
     }
   ]
 }
