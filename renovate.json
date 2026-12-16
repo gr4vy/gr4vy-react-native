@@ -13,20 +13,24 @@
       "semanticCommitScope": "dev-deps"
     },
     {
-      "description": "The React Native toolchain, and the React version it bundles a renderer for, must match the react-native version, so they get their own PR, which a maintainer finishes by hand (see prBodyNotes). Never automerge it. The compat-ios (latest) CI job shows whether the SDK builds on the newest release.",
+      "description": "The React Native toolchain must match the react-native version, so it gets its own PR, which a maintainer finishes by hand (see prBodyNotes). Never automerge it. The compat-ios (latest) CI job shows whether the SDK builds on the newest release.",
       "groupName": "react-native toolchain",
       "matchPackageNames": [
         "react-native",
         "@react-native/**",
-        "@react-native-community/cli*",
-        "react"
+        "@react-native-community/cli*"
       ],
       "labels": ["dependencies", "react-native"],
       "automerge": false,
       "prBodyNotes": [
         "**Finish this React Native upgrade by hand before merging.** Renovate only bumps package versions.",
-        "1. Apply this version's native template changes from the [Upgrade Helper](https://react-native-community.github.io/upgrade-helper/) to `example/`.\n2. Run `pnpm bootstrap` and commit the updated `example/ios/Podfile.lock`.\n3. Start CI manually on this branch (Actions → CI → Run workflow): pull requests skip the iOS and Android builds."
+        "1. Apply this version's native template changes from the [Upgrade Helper](https://react-native-community.github.io/upgrade-helper/) to `example/`, and set `react` in `package.json` and `example/package.json` to the version it shows.\n2. Run `pnpm bootstrap` and commit the updated `example/ios/Podfile.lock`.\n3. Start CI manually on this branch (Actions → CI → Run workflow): pull requests skip the iOS and Android builds.\n4. Run the example app on iOS and Android (setup in `example/README.md`) and complete a test payment on each."
       ]
+    },
+    {
+      "description": "React must exactly match the renderer React Native bundles, so a React-only update breaks the example app. It moves only in a React Native upgrade, to the version the Upgrade Helper shows.",
+      "matchPackageNames": ["react"],
+      "enabled": false
     }
   ]
 }
