@@ -4,6 +4,9 @@
 #
 #   scripts/compat-ios.sh <react-native version> <cocoapods|spm> <cli version>
 #
+# The React Native version can also be `latest`: the newest release at least
+# 3 days old.
+#
 # Run it after `pnpm install` in the repo root.
 set -euo pipefail
 
@@ -13,6 +16,19 @@ cli_version=$3
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
+
+# The new app has no lockfile. Like pnpm and Renovate in this repo, install
+# only npm releases at least 3 days old, so a hijacked release can be caught
+# first. Applies to every npm and npx call below.
+export npm_config_min_release_age=3
+
+if [ "$rn_version" = latest ]; then
+  # npm view ignores min-release-age, so let npm install pick the version.
+  rn_version=$(cd "$(mktemp -d)" && npm init -y >/dev/null &&
+    npm install react-native@latest --save-exact --package-lock-only --ignore-scripts >/dev/null &&
+    npm pkg get dependencies.react-native | tr -d '"')
+  echo "React Native latest, at least 3 days old, is $rn_version."
+fi
 
 (cd "$root" && npm pack --pack-destination "$work" >/dev/null)
 cd "$work"

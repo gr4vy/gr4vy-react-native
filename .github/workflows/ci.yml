@@ -162,7 +162,10 @@ jobs:
           CODE_SIGNING_ALLOWED=NO
 
   # The ends of the supported range: the oldest React Native the podspec allows,
-  # and the first one with Swift Package Manager mode.
+  # and the first one with Swift Package Manager mode. Plus the latest release
+  # with CocoaPods, looked up on npm on each run, because merchants can install
+  # it the day it ships, before the example app moves to it. A failure there is
+  # only a warning on the run, with no Slack message.
   compat-ios:
     if: github.event_name != 'pull_request'
     name: compat-ios (${{ matrix.react-native }}, ${{ matrix.integration }})
@@ -180,6 +183,9 @@ jobs:
           - react-native: 0.87.1
             integration: spm
             cli: '20'
+          - react-native: latest
+            integration: cocoapods
+            cli: latest
     steps:
       - name: Use the latest stable Xcode
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
@@ -195,11 +201,19 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build a new app with the SDK
+        id: build
+        continue-on-error: ${{ matrix.react-native == 'latest' }}
         env:
           REACT_NATIVE: ${{ matrix.react-native }}
           INTEGRATION: ${{ matrix.integration }}
           CLI: ${{ matrix.cli }}
         run: ./scripts/compat-ios.sh "$REACT_NATIVE" "$INTEGRATION" "$CLI"
+
+      - name: Warn that the SDK fails on the latest React Native
+        if: steps.build.outcome == 'failure'
+        env:
+          INTEGRATION: ${{ matrix.integration }}
+        run: echo "::warning title=Latest React Native::The SDK fails to build in a new app on the latest React Native ($INTEGRATION). See the build step's log."
 
   example-android:
     if: github.event_name != 'pull_request'
@@ -239,7 +253,7 @@ jobs:
           SLACK_TITLE: React Native SDK
           SLACK_WEBHOOK: ${{ secrets.SLACK_SDK_WEBHOOK_URL }}
           SLACK_MSG_AUTHOR: gr4vy
-          SLACK_ICON_EMOJI: ":gr4vy-sdk:"
+          SLACK_ICON_EMOJI: ':gr4vy-sdk:'
           SLACK_COLOR: failure
-          SLACK_MESSAGE: "CI failed on main (${{ github.event_name }}): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          SLACK_FOOTER: ""
+          SLACK_MESSAGE: 'CI failed on main (${{ github.event_name }}): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+          SLACK_FOOTER: ''
