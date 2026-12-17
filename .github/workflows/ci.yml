@@ -164,8 +164,7 @@ jobs:
   # The ends of the supported range: the oldest React Native the podspec allows,
   # and the first one with Swift Package Manager mode. Plus the latest release
   # with CocoaPods, looked up on npm on each run, because merchants can install
-  # it the day it ships, before the example app moves to it. A failure there is
-  # only a warning on the run, with no Slack message.
+  # it the day it ships, before the example app moves to it.
   compat-ios:
     if: github.event_name != 'pull_request'
     name: compat-ios (${{ matrix.react-native }}, ${{ matrix.integration }})
@@ -201,19 +200,11 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build a new app with the SDK
-        id: build
-        continue-on-error: ${{ matrix.react-native == 'latest' }}
         env:
           REACT_NATIVE: ${{ matrix.react-native }}
           INTEGRATION: ${{ matrix.integration }}
           CLI: ${{ matrix.cli }}
         run: ./scripts/compat-ios.sh "$REACT_NATIVE" "$INTEGRATION" "$CLI"
-
-      - name: Warn that the SDK fails on the latest React Native
-        if: steps.build.outcome == 'failure'
-        env:
-          INTEGRATION: ${{ matrix.integration }}
-        run: echo "::warning title=Latest React Native::The SDK fails to build in a new app on the latest React Native ($INTEGRATION). See the build step's log."
 
   example-android:
     if: github.event_name != 'pull_request'
