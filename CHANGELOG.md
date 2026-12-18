@@ -134,4 +134,6 @@ Each section uses some of these headings, in this order: `Breaking changes`, `Ad
 
 - The package is now built and tested with React Native 0.76. The SDK's code doesn't change.
 
+## Older releases
+
 Older releases are on [GitHub](https://github.com/gr4vy/gr4vy-react-native/releases).
