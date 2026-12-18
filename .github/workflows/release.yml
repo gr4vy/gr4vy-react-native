@@ -259,6 +259,11 @@ jobs:
             echo "::error::$TAG is already tagged on $TAGGED"
             exit 1
           fi
+          DRAFT=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$DRAFT" = "false" ]; then
+            echo "Release $TAG already exists"
+            exit 0
+          fi
           NOTES=$(mktemp)
           {
             printf '%s\n' "$SECTION"
@@ -270,11 +275,7 @@ jobs:
             echo
             echo "</details>"
           } > "$NOTES"
-          if DRAFT=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
-            if [ "$DRAFT" = "false" ]; then
-              echo "Release $TAG already exists"
-              exit 0
-            fi
+          if [ "$DRAFT" = "true" ]; then
             # A draft from an earlier run may have other notes.
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$NOTES"
           else
