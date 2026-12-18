@@ -31,6 +31,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       sha: ${{ steps.version.outputs.sha }}
       release: ${{ steps.version.outputs.release }}
+      notes: ${{ steps.notes.outputs.notes }}
     env:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
@@ -93,12 +94,17 @@ jobs:
             exit 1
           fi
 
+      # Read here, from the commit CI tested: a recovery run releases npm's
+      # older gitHead, which may predate this section or the script.
       - name: Check the changelog has this version
+        id: notes
         if: steps.version.outputs.release == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           NOTES=$(scripts/changelog-section.sh "$VERSION")
+          EOF="EOF_$(openssl rand -hex 16)"
+          printf 'notes<<%s\n%s\n%s\n' "$EOF" "$NOTES" "$EOF" >> "$GITHUB_OUTPUT"
           {
             echo "## Release notes for $VERSION"
             echo
@@ -241,6 +247,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           VERSION: ${{ needs.prepare.outputs.version }}
           SHA: ${{ needs.prepare.outputs.sha }}
+          SECTION: ${{ needs.prepare.outputs.notes }}
         run: |
           TAG="v$VERSION"
           if ! TAGGED=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq '.sha' 2>/dev/null); then
@@ -262,7 +269,7 @@ jobs:
             if [[ $VERSION == *-* ]]; then PRERELEASE=(--prerelease); fi
             NOTES=$(mktemp)
             {
-              scripts/changelog-section.sh "$VERSION"
+              printf '%s\n' "$SECTION"
               echo
               echo "<details>"
               echo "<summary>Pull requests in this release</summary>"
