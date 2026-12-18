@@ -1,7 +1,8 @@
 # Releasing @gr4vy/embed-react-native
 
 A release publishes `@gr4vy/embed-react-native` to npm, tags the commit
-`v<version>`, and publishes a GitHub release with generated notes.
+`v<version>`, and publishes a GitHub release with the version's
+`CHANGELOG.md` section as its notes and the merged PRs folded below.
 
 1. Bump the version on a branch:
 
@@ -11,10 +12,14 @@ A release publishes `@gr4vy/embed-react-native` to npm, tags the commit
 
    The podspec reads its version from `package.json`.
 
+   Then add a `## 2.7.0 - <date>` section at the top of `CHANGELOG.md`, with
+   entries under `Breaking changes`, `Added`, `Changed` or `Fixed`. The
+   release stops without them, and they become the release notes.
+
 2. Open a pull request and merge it when CI passes.
 
-3. CI on `main` starts the `Release` workflow. It checks the version, waits for
-   approval in the `release-manual` environment, and posts a request in
+3. CI on `main` starts the `Release` workflow. It checks the version and the
+   changelog, waits for approval in the `release-manual` environment, and posts a request in
    #sdk-updates.
 
 4. Approve the run. The workflow publishes to npm with trusted publishing (no

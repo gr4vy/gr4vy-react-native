@@ -93,6 +93,19 @@ jobs:
             exit 1
           fi
 
+      - name: Check the changelog has this version
+        if: steps.version.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          NOTES=$(scripts/changelog-section.sh "$VERSION")
+          {
+            echo "## Release notes for $VERSION"
+            echo
+            echo "$NOTES"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: List what this release ships
         if: steps.version.outputs.release == 'true'
         env:
@@ -247,8 +260,19 @@ jobs:
           else
             PRERELEASE=()
             if [[ $VERSION == *-* ]]; then PRERELEASE=(--prerelease); fi
+            NOTES=$(mktemp)
+            {
+              scripts/changelog-section.sh "$VERSION"
+              echo
+              echo "<details>"
+              echo "<summary>Pull requests in this release</summary>"
+              echo
+              gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" -f target_commitish="$SHA" --jq .body
+              echo
+              echo "</details>"
+            } > "$NOTES"
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-              --title "$VERSION" --generate-notes "${PRERELEASE[@]}"
+              --title "$VERSION" --notes-file "$NOTES" "${PRERELEASE[@]}"
           fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
 
