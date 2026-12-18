@@ -13,8 +13,8 @@ A release publishes `@gr4vy/embed-react-native` to npm, tags the commit
    The podspec reads its version from `package.json`.
 
    Then add a `## 2.7.0 - <date>` section at the top of `CHANGELOG.md`, with
-   entries under `Breaking changes`, `Added`, `Changed` or `Fixed`. The
-   release stops without them, and they become the release notes.
+   entries under `Breaking changes`, `Added`, `Changed` or `Fixed`. CI fails the PR without them,
+   and they become the release notes.
 
 2. Open a pull request and merge it when CI passes.
 
