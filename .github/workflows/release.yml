@@ -259,25 +259,27 @@ jobs:
             echo "::error::$TAG is already tagged on $TAGGED"
             exit 1
           fi
+          NOTES=$(mktemp)
+          {
+            printf '%s\n' "$SECTION"
+            echo
+            echo "<details>"
+            echo "<summary>Pull requests in this release</summary>"
+            echo
+            gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" -f target_commitish="$SHA" --jq .body
+            echo
+            echo "</details>"
+          } > "$NOTES"
           if DRAFT=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
             if [ "$DRAFT" = "false" ]; then
               echo "Release $TAG already exists"
               exit 0
             fi
+            # A draft from an earlier run may have other notes.
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$NOTES"
           else
             PRERELEASE=()
             if [[ $VERSION == *-* ]]; then PRERELEASE=(--prerelease); fi
-            NOTES=$(mktemp)
-            {
-              printf '%s\n' "$SECTION"
-              echo
-              echo "<details>"
-              echo "<summary>Pull requests in this release</summary>"
-              echo
-              gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" -f target_commitish="$SHA" --jq .body
-              echo
-              echo "</details>"
-            } > "$NOTES"
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
               --title "$VERSION" --notes-file "$NOTES" "${PRERELEASE[@]}"
           fi
