@@ -17,8 +17,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))
       '@react-native-picker/picker':
-        specifier: ^2.13.1
-        version: 2.13.1(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))(react@19.3.1)
+        specifier: ^2.13.4
+        version: 2.13.4(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))(react@19.3.1)
       '@react-navigation/bottom-tabs':
         specifier: ^7.22.0
         version: 7.22.0(@react-navigation/native@7.5.2(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))(react@19.3.1))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))(react@19.3.1))(react-native-screens@4.31.0(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))(react@19.3.1)
@@ -813,8 +813,8 @@ packages:
     engines: {node: '>=20.19.4'}
     hasBin: true
 
-  '@react-native-picker/picker@2.13.1':
-    resolution: {integrity: sha512-Ncw8btZXcz4lSVKQrumQPLW/eb86/g5nQbpZIdPVzNvRunAQMJ8osdtn13LhuTel25JI8vH6gshcHFXFf92iNg==}
+  '@react-native-picker/picker@2.13.4':
+    resolution: {integrity: sha512-728Gj1k+Yc36kImrMQtYABAIL3n7wgKTK/E0fl9WYEoS3+w+TBiEcZuR8mtIrYy4iQ/adAdiCtX9v2Bf4JFAhg==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -4197,7 +4197,7 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@react-native-picker/picker@2.13.1(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))(react@19.3.1)':
+  '@react-native-picker/picker@2.13.4(react-native@0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-native: 0.88.1(@babel/core@7.29.17)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react@19.3.1)
