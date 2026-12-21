@@ -31,6 +31,13 @@
       "description": "React must exactly match the renderer React Native bundles, so a React-only update breaks the example app. It moves only in a React Native upgrade, to the version the Upgrade Helper shows.",
       "matchPackageNames": ["react"],
       "enabled": false
+    },
+    {
+      "description": "The fastlane Gemfiles in example/ios and example/android set these minimums only to keep out versions with known vulnerabilities. Raising them fixes nothing, and the AWS gems release almost daily, so the PR never passes the release-age rule. Dependabot security updates still raise them when an advisory needs it.",
+      "matchManagers": ["bundler"],
+      "matchFileNames": ["example/ios/Gemfile", "example/android/Gemfile"],
+      "matchPackageNames": ["rexml", "aws-sdk-s3", "faraday", "json"],
+      "enabled": false
     }
   ]
 }
