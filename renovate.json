@@ -38,6 +38,12 @@
       "matchFileNames": ["example/ios/Gemfile", "example/android/Gemfile"],
       "matchPackageNames": ["rexml", "aws-sdk-s3", "faraday", "json"],
       "enabled": false
+    },
+    {
+      "description": "The overrides in pnpm-workspace.yaml set minimums only to keep out versions with known vulnerabilities. Raising them fixes nothing, and Renovate updates only the root lockfile, not example/pnpm-lock.yaml, so its PRs fail the frozen install. Raise them by hand when an advisory needs it, as #359 did.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["pnpm-workspace.overrides"],
+      "enabled": false
     }
   ]
 }
