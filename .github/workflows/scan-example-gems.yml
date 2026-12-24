@@ -1,0 +1,51 @@
+name: Scan example gems
+
+# The gems build and distribute the example apps and never reach a merchant, so
+# an advisory in one alerts Slack here instead of failing CI.
+on:
+  schedule:
+    - cron: 0 8 * * 1
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          scan-type: 'fs'
+          scan-ref: example
+          ignore-unfixed: true
+          skip-files: '**/pnpm-lock.yaml,**/Podfile.lock'
+          exit-code: 1
+        env:
+          TRIVY_DB_REPOSITORY: us-docker.pkg.dev/gr4vy-admin/aquasecurity/trivy-db
+
+  notify:
+    needs: scan
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Slack Notification
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2
+        env:
+          SLACK_USERNAME: React Native SDK
+          SLACK_TITLE: React Native SDK
+          SLACK_WEBHOOK: ${{ secrets.SLACK_SDK_WEBHOOK_URL }}
+          SLACK_MSG_AUTHOR: gr4vy
+          SLACK_ICON_EMOJI: ':gr4vy-sdk:'
+          SLACK_COLOR: warning
+          SLACK_MESSAGE: 'The example gems scan failed (CI and releases are not blocked): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+          SLACK_FOOTER: ''

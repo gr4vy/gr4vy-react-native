@@ -74,6 +74,8 @@ jobs:
           scan-type: 'fs'
           ignore-unfixed: true
           skip-dirs: node_modules
+          # Ruby build tools for the example apps: scan-example-gems.yml reports these
+          skip-files: '**/Gemfile.lock'
           exit-code: 1
         env:
           TRIVY_DB_REPOSITORY: us-docker.pkg.dev/gr4vy-admin/aquasecurity/trivy-db
